@@ -1,0 +1,25 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate } from "../../lib/labels";
+
+const essays = (await getCollection("essays")).sort(
+  (a, b) => b.data.published.valueOf() - a.data.published.valueOf(),
+);
+---
+<BaseLayout title="Essays" description="Notes on how to read the library.">
+  <h1>Essays</h1>
+  {essays.length === 0 ? (
+    <p class="empty">No essays yet.</p>
+  ) : (
+    <ol class="task-list">
+      {essays.map((essay) => (
+        <li class="task-item">
+          <h2><a href={"/essays/" + essay.data.slug}>{essay.data.title}</a></h2>
+          <p class="summary">{essay.data.summary}</p>
+          <p class="meta">{formatDate(essay.data.published)}</p>
+        </li>
+      ))}
+    </ol>
+  )}
+</BaseLayout>

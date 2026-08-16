@@ -1,0 +1,64 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout title="Methodology" description="How tasks are tested and scored.">
+  <h1>Methodology</h1>
+  <p class="lede">How cards are written and how to read them. The rules are the schema.</p>
+  <div class="prose">
+    <h2>Fixed schema</h2>
+    <p>
+      Every task card uses the same frontmatter fields. Fields are not added,
+      renamed, or removed. The point is comparability: two cards can be read
+      against each other because they answer the same questions.
+    </p>
+    <h2>Verdicts</h2>
+    <p>One of three, always:</p>
+    <ul>
+      <li><strong>Teachable</strong> — the task can be handed to the agent as recorded.</li>
+      <li><strong>Teachable with guardrails</strong> — teachable only with the constraints named on the card.</li>
+      <li><strong>Do not teach</strong> — do not hand this task to the agent.</li>
+    </ul>
+    <h2>Reliability</h2>
+    <p>
+      Reliability is always written as <strong>N of M unattended runs</strong>,
+      using <code>runs_success</code> and <code>runs_total</code>. The denominator
+      is always visible. A bare percentage is not used.
+    </p>
+    <h2>The eight body sections</h2>
+    <p>Every card body uses these headings, in this order:</p>
+    <ol>
+      <li>Who does it today</li>
+      <li>The recording</li>
+      <li>The draft the agent produced</li>
+      <li>What the recording missed</li>
+      <li>The hardened version</li>
+      <li>The three breaking inputs</li>
+      <li>What happened</li>
+      <li>Verdict and time math</li>
+    </ol>
+    <h2>Draft vs hardened</h2>
+    <p>
+      The draft is what the agent produced from the recording. The hardened
+      version is the version after missed steps and breaking inputs are accounted
+      for. Read both. The draft is not the thing you teach.
+    </p>
+    <h2>Time math</h2>
+    <p>
+      Time is scored as <code>net_minutes_per_week</code>. The number can be
+      negative. A negative value means the task costs time after review, retries,
+      and failure handling.
+    </p>
+    <h2>silent_wrong</h2>
+    <p>
+      <code>silent_wrong</code> is the failure mode that looks fine. It is the
+      error a reviewer would miss if they only checked that something was produced.
+      It is one sentence on every card.
+    </p>
+    <h2>Breaking inputs</h2>
+    <p>
+      Each card names three breaking inputs: cases that change the output or
+      expose a hole in the recording. They sit in the body, not the frontmatter,
+      so they stay in the narrative of what happened.
+    </p>
+  </div>
+</BaseLayout>

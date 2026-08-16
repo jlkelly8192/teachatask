@@ -1,0 +1,157 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TaskCard from "../../components/TaskCard.astro";
+
+const tasks = (await getCollection("tasks")).sort(
+  (a, b) => b.data.published.valueOf() - a.data.published.valueOf(),
+);
+const count = tasks.length;
+const countLabel = count === 1 ? "1 card" : count + " cards";
+
+const verdicts = [
+  ["", "Any"],
+  ["teachable", "Teachable"],
+  ["teachable_with_guardrails", "Teachable with guardrails"],
+  ["do_not_teach", "Do not teach"],
+] as const;
+
+const functions = [
+  ["", "Any"],
+  ["finance", "finance"],
+  ["ops", "ops"],
+  ["sales", "sales"],
+  ["marketing", "marketing"],
+  ["recruiting", "recruiting"],
+  ["support", "support"],
+  ["exec", "exec"],
+] as const;
+
+const agents = [
+  ["", "Any"],
+  ["grok-bot", "grok-bot"],
+  ["cowork", "cowork"],
+  ["chatgpt-work", "chatgpt-work"],
+] as const;
+
+const apis = [
+  ["", "Any"],
+  ["true", "Has API"],
+  ["false", "No API"],
+] as const;
+---
+
+<BaseLayout title="Tasks" description="Filterable index of tested agent tasks." wide>
+  <h1>Tasks</h1>
+  <p class="lede">Filter by verdict, function, agent, and API. Without JavaScript, every card is listed.</p>
+
+  <form id="filters" class="filters" aria-label="Filter tasks">
+    <fieldset class="group">
+      <legend>Verdict</legend>
+      <div class="options">
+        {verdicts.map(([value, label], i) => (
+          <label>
+            <input type="radio" name="verdict" value={value} checked={i === 0} />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Function</legend>
+      <div class="options">
+        {functions.map(([value, label], i) => (
+          <label>
+            <input type="radio" name="function" value={value} checked={i === 0} />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Agent</legend>
+      <div class="options">
+        {agents.map(([value, label], i) => (
+          <label>
+            <input type="radio" name="agent" value={value} checked={i === 0} />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <fieldset class="group">
+      <legend>API</legend>
+      <div class="options">
+        {apis.map(([value, label], i) => (
+          <label>
+            <input type="radio" name="has_api" value={value} checked={i === 0} />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  </form>
+
+  <p id="result-count" class="result-count">{countLabel}</p>
+  <ol class="task-list">
+    {tasks.map((task) => <TaskCard task={task} />)}
+  </ol>
+
+<script is:inline>
+(function () {
+  var form = document.getElementById('filters');
+  var countEl = document.getElementById('result-count');
+  if (!form || !countEl) return;
+  var cards = Array.prototype.slice.call(document.querySelectorAll('[data-task-card]'));
+  var keys = ['verdict', 'function', 'agent', 'has_api'];
+
+  function datasetKey(name) {
+    if (name === 'has_api') return 'hasApi';
+    return name;
+  }
+
+  function apply() {
+    var data = new FormData(form);
+    var shown = 0;
+    cards.forEach(function (card) {
+      var match = keys.every(function (key) {
+        var val = data.get(key) || '';
+        return !val || card.getAttribute('data-' + key.replace('_', '-')) === val;
+      });
+      card.hidden = !match;
+      if (match) shown += 1;
+    });
+    countEl.textContent = shown === 1 ? '1 card' : shown + ' cards';
+  }
+
+  function writeParams() {
+    var data = new FormData(form);
+    var params = new URLSearchParams();
+    keys.forEach(function (key) {
+      var val = data.get(key);
+      if (val) params.set(key, String(val));
+    });
+    var qs = params.toString();
+    var url = qs ? location.pathname + '?' + qs : location.pathname;
+    history.replaceState(null, '', url);
+  }
+
+  function readParams() {
+    var params = new URLSearchParams(location.search);
+    keys.forEach(function (key) {
+      var val = params.get(key) || '';
+      var selector = '[name="' + key + '"][value="' + val.replace(/"/g, '') + '"]';
+      var input = form.querySelector(selector) || form.querySelector('[name="' + key + '"][value=""]');
+      if (input) input.checked = true;
+    });
+  }
+
+  readParams();
+  apply();
+  form.addEventListener('change', function () {
+    writeParams();
+    apply();
+  });
+})();
+</script>
+</BaseLayout>

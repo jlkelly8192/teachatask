@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import {
+  verdictLabel,
+  reliabilityLine,
+  formatDate,
+  formatNetMinutes,
+  hasApiLabel,
+} from "../../lib/labels";
+
+export async function getStaticPaths() {
+  const tasks = await getCollection("tasks");
+  return tasks.map((task) => ({
+    params: { slug: task.data.slug },
+    props: { task },
+  }));
+}
+
+const { task } = Astro.props;
+const { Content } = await render(task);
+const d = task.data;
+const inverted = d.verdict === "do_not_teach";
+---
+
+<BaseLayout title={d.title} description={d.summary}>
+  <h1>{d.title}</h1>
+  <div class="lead-block">
+    <p class:list={["lead-verdict", "verdict", { "verdict--do_not_teach": inverted }]}>
+      {verdictLabel(d.verdict)}
+    </p>
+    <p class="lead-reliability">{reliabilityLine(d.runs_success, d.runs_total)}</p>
+  </div>
+  <p class="lede">{d.summary}</p>
+  <ul class="meta-list">
+    <li><span class="meta-key">Function</span><span>{d.function}</span></li>
+    <li><span class="meta-key">Agent</span><span>{d.agent}</span></li>
+    <li><span class="meta-key">Agent version</span><span>{d.agent_version}</span></li>
+    <li><span class="meta-key">Systems</span><span>{d.systems.join(", ")}</span></li>
+    <li><span class="meta-key">API</span><span>{hasApiLabel(d.has_api)}</span></li>
+    <li><span class="meta-key">Recorded</span><span>{d.recorded_minutes} minutes</span></li>
+    <li><span class="meta-key">Net time</span><span>{formatNetMinutes(d.net_minutes_per_week)}</span></li>
+    <li><span class="meta-key">Published</span><span>{formatDate(d.published)}</span></li>
+    <li><span class="meta-key">Updated</span><span>{formatDate(d.updated)}</span></li>
+    {d.video && (
+      <li><span class="meta-key">Video</span><span><a href={d.video}>{d.video}</a></span></li>
+    )}
+  </ul>
+  <div class="silent-wrong">
+    <strong>silent_wrong</strong>
+    {d.silent_wrong}
+  </div>
+  <div class="prose">
+    <Content />
+  </div>
+</BaseLayout>

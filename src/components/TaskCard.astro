@@ -1,0 +1,27 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { verdictLabel, reliabilityLine } from "../lib/labels";
+
+interface Props {
+  task: CollectionEntry<"tasks">;
+}
+
+const { task } = Astro.props;
+const { title, summary, verdict, function: fn, agent, runs_success, runs_total, slug } = task.data;
+---
+<li
+  class="task-item"
+  data-task-card
+  data-verdict={verdict}
+  data-function={fn}
+  data-agent={agent}
+  data-has-api={String(task.data.has_api)}
+>
+  <p class:list={["verdict", { "verdict--do_not_teach": verdict === "do_not_teach" }]}>
+    {verdictLabel(verdict)}
+  </p>
+  <p class="reliability">{reliabilityLine(runs_success, runs_total)}</p>
+  <h2><a href={"/tasks/" + slug}>{title}</a></h2>
+  <p class="summary">{summary}</p>
+  <p class="meta">{fn} · {agent}</p>
+</li>

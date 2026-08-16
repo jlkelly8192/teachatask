@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate } from "../../lib/labels";
+
+export async function getStaticPaths() {
+  const essays = await getCollection("essays");
+  return essays.map((essay) => ({
+    params: { slug: essay.data.slug },
+    props: { essay },
+  }));
+}
+
+const { essay } = Astro.props;
+const { Content } = await render(essay);
+---
+<BaseLayout title={essay.data.title} description={essay.data.summary}>
+  <h1>{essay.data.title}</h1>
+  <p class="lede">{essay.data.summary}</p>
+  <p class="meta">
+    Published {formatDate(essay.data.published)} · Updated {formatDate(essay.data.updated)}
+  </p>
+  <div class="prose">
+    <Content />
+  </div>
+</BaseLayout>

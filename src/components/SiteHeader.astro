@@ -1,0 +1,28 @@
+---
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const links = [
+  { href: '/', label: 'Home', match: '/' },
+  { href: '/tasks', label: 'Tasks', match: '/tasks' },
+  { href: '/essays', label: 'Essays', match: '/essays' },
+  { href: '/methodology', label: 'Methodology', match: '/methodology' },
+  { href: '/about', label: 'About', match: '/about' },
+];
+
+function current(href: string, match: string) {
+  if (match === '/') return path === '/';
+  return path === match || path.startsWith(match + '/');
+}
+---
+<header class="site-header">
+  <div class="inner wrap wrap--wide">
+    <a class="site-name" href="/">Teach a Task</a>
+    <nav class="nav" aria-label="Primary">
+      {links.map((link) => (
+        <a href={link.href} aria-current={current(link.href, link.match) ? 'page' : undefined}>
+          {link.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>
